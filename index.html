@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef3f1">
+<meta name="color-scheme" content="light">
+<title>洗濯帖（Sentaku-chō）— 洗濯表示の読み解き帖</title>
+<meta name="description" content="衣類の洗濯表示を記号から読み解く帖。表示の解読、記号当て稽古、自分の服の棚、今日の記号と位6段階つき。">
+<style>
+:root{
+  --bg:#eef3f1; --surface:#fbfcfb; --surface2:#e3ece9;
+  --ink:#22303a; --ink-soft:#51636e; --indigo:#24506e; --indigo-d:#17364c;
+  --aqua:#5d9691; --aqua-soft:#d7e8e4; --shu:#b64a3e; --gold:#9a7420;
+  --line:rgba(34,48,58,.16); --radius:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:16px;line-height:1.65}
+.wrap{max-width:920px;margin:0 auto;padding:24px 16px 72px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--indigo);color:#fff;padding:14px 20px;min-height:48px;border-radius:0 0 12px 0;z-index:20}
+.skip:focus{left:0}
+header{margin-bottom:18px}
+.kicker{color:var(--aqua);font-size:13px;letter-spacing:.18em;margin:0 0 4px;font-weight:700}
+h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(32px,6vw,46px);line-height:1.2;margin:0 0 8px;font-weight:600}
+h1 .en{font-size:.4em;color:var(--indigo);letter-spacing:.14em;margin-left:.6em}
+.lede{color:var(--ink-soft);margin:0;max-width:40em}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;
+  box-shadow:0 1px 2px rgba(34,48,58,.06),0 8px 24px rgba(34,48,58,.05)}
+h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:22px;margin:0 0 6px}
+.note{color:var(--ink-soft);font-size:14px;margin:0 0 12px}
+button{font:inherit;cursor:pointer;min-height:48px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.status{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.meter{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 16px;min-width:112px;text-align:center}
+.meter .cap{display:block;font-size:11px;color:var(--ink-soft);letter-spacing:.12em}
+.meter .val{font-variant-numeric:tabular-nums;font-size:22px;line-height:1.3;color:var(--indigo-d);font-weight:700}
+/* 大胆さの1か所: 縫い目のついた大きな洗濯タグ */
+.tag{background:#fffdf4;border:1px solid rgba(34,48,58,.25);border-radius:6px 6px 14px 14px;
+  padding:18px 18px 14px;position:relative;box-shadow:0 2px 4px rgba(34,48,58,.08),0 14px 32px rgba(34,48,58,.08)}
+.tag::before{content:"";position:absolute;inset:7px;border:1.5px dashed rgba(36,80,110,.4);border-radius:4px 4px 10px 10px;pointer-events:none}
+.tag-symbols{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px 4px 2px}
+.tag-symbols figure{margin:0;text-align:center;width:76px}
+.tag-symbols svg{width:64px;height:64px}
+.tag-symbols figcaption{font-size:11px;color:var(--ink-soft);line-height:1.35}
+.tag-name{text-align:center;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:18px;margin:4px 0 0;color:var(--indigo-d)}
+.cat{margin-top:16px}
+.cat h3{font-size:15px;margin:0 0 8px;color:var(--indigo-d)}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--surface);
+  border:1.5px solid var(--line);border-radius:12px;padding:8px 6px 6px;width:88px;color:var(--ink)}
+.opt svg{width:44px;height:44px}
+.opt span{font-size:11.5px;line-height:1.35;color:var(--ink-soft)}
+.opt[aria-pressed="true"]{border-color:var(--indigo);background:var(--aqua-soft);box-shadow:inset 0 0 0 1px var(--indigo)}
+.opt[aria-pressed="true"] span{color:var(--indigo-d);font-weight:700}
+.instructions{margin:14px 0 0;padding:0;list-style:none}
+.instructions li{padding:8px 12px;border-left:4px solid var(--aqua);background:var(--surface2);border-radius:0 8px 8px 0;margin-bottom:6px}
+.instructions li.warn{border-left-color:var(--shu);background:#f7e7e4}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{background:var(--indigo);color:#fff;border:1px solid var(--indigo);border-radius:12px;padding:10px 20px;font-weight:700}
+.btn:hover{background:var(--indigo-d)}
+.btn.ghost{background:var(--surface);color:var(--indigo-d);border-color:var(--line)}
+.btn.danger{background:var(--surface);color:var(--shu);border-color:rgba(182,74,62,.5)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type="text"]{font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);flex:1;min-width:180px}
+.quiz-symbol{display:grid;place-items:center;padding:10px}
+.quiz-symbol svg{width:120px;height:120px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;color:var(--ink)}
+.choice.correct{border-color:var(--aqua);background:var(--aqua-soft);font-weight:700}
+.choice.wrong{border-color:var(--shu);background:#f7e7e4}
+.feedback{min-height:1.7em;font-weight:700;margin:12px 0 0}
+.feedback .sub{display:block;font-weight:400;color:var(--ink-soft);font-size:14px}
+.progress{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.progress i{display:block;height:100%;background:var(--aqua);border-radius:99px;transition:width .25s ease}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.garment{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fffdf4}
+.garment h3{margin:0 0 6px;font-size:16px}
+.garment .mini{display:flex;gap:4px;flex-wrap:wrap}
+.garment .mini svg{width:36px;height:36px}
+.garment p{font-size:13px;color:var(--ink-soft);margin:6px 0}
+.garment .row{margin-top:8px}
+.garment .btn{padding:8px 14px}
+.empty{color:var(--ink-soft);border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center}
+.daily{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.daily svg{width:88px;height:88px}
+footer{color:var(--ink-soft);font-size:14px;margin-top:24px}
+footer a{color:var(--indigo);display:inline-flex;align-items:center;min-height:48px;padding:0 6px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);background:var(--indigo-d);color:#fff;
+  padding:12px 22px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:30;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:560px){.choices{grid-template-columns:1fr}.opt{width:calc(33.333% - 6px)}.tag-symbols figure{width:60px}.tag-symbols svg{width:52px;height:52px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ跳ぶ</a>
+<div class="wrap">
+<header>
+  <p class="kicker">MUSEの工房 ・ 実用帖</p>
+  <h1>洗濯帖<span class="en">SENTAKU-CHŌ</span></h1>
+  <p class="lede">衣類のタグの記号を、洗い方・干し方の言葉に読み解く帖。表示を選ぶとタグが仕上がり、記号当て稽古で読み方も身につきます。</p>
+</header>
+
+<div class="status" aria-label="あなたの記録">
+  <div class="meter"><span class="cap">位</span><span class="val" id="rank">見習い</span></div>
+  <div class="meter"><span class="cap">稽古の正解</span><span class="val" id="totalCorrect">0</span></div>
+  <div class="meter"><span class="cap">自己ベスト</span><span class="val" id="best">—</span></div>
+  <div class="meter"><span class="cap">棚の服</span><span class="val" id="shelfCount">0</span></div>
+</div>
+
+<main id="main">
+<section class="panel" aria-labelledby="decodeTitle">
+  <h2 id="decodeTitle">表示を読み解く</h2>
+  <p class="note">手元のタグと見比べて、5つの欄で記号を選んでください。上のタグと下の読み解きがその場で変わります。</p>
+  <div class="tag" aria-label="仕上がった洗濯タグ">
+    <div class="tag-symbols" id="tagSymbols"></div>
+    <p class="tag-name" id="tagName">この服の洗い方</p>
+  </div>
+  <div id="cats"></div>
+  <ul class="instructions" id="instructions" aria-live="polite"></ul>
+  <div class="row">
+    <input type="text" id="garmentName" maxlength="30" placeholder="服の名前（例: 白いシャツ）" aria-label="棚にしまう服の名前">
+    <button class="btn" type="button" id="saveGarment">棚にしまう</button>
+    <button class="btn ghost" type="button" id="copyCare">読み解きをコピー</button>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="quizTitle">
+  <h2 id="quizTitle">記号当て稽古</h2>
+  <p class="note" id="quizNote">10問。間違えた記号は出やすくなります。</p>
+  <div id="quizArea"></div>
+</section>
+
+<section class="panel" aria-labelledby="dailyTitle">
+  <h2 id="dailyTitle">今日の記号</h2>
+  <div class="daily" id="dailyArea"></div>
+</section>
+
+<section class="panel" aria-labelledby="shelfTitle">
+  <h2 id="shelfTitle">服の棚</h2>
+  <p class="note">棚の服を選ぶと、その表示を読み解き欄に戻せます。</p>
+  <div class="shelf" id="shelf"></div>
+</section>
+</main>
+
+<footer>
+  記号は日本で使われる洗濯表示（JIS L 0001 の考え方）に沿った目安です。大切な服はタグの注意書きもあわせて確認してください。
+  <br><a href="https://studysaltmuse.github.io/">工房ハブへ戻る</a>
+  <button class="btn danger" type="button" id="resetAll">記録を消す</button>
+</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/*PURE-BEGIN*/
+const CATS=[
+  {id:"wash",name:"洗い方"},
+  {id:"bleach",name:"漂白"},
+  {id:"dry",name:"乾燥・干し方"},
+  {id:"iron",name:"アイロン"},
+  {id:"clean",name:"クリーニング"}
+];
+const SYMBOLS=[
+  {id:"w30",cat:"wash",tier:1,short:"液温30℃まで",meaning:"液温30℃を限度に、洗濯機で洗える",care:"洗濯機OK。水温は30℃まで（おしゃれ着コースなど弱めが安心）。"},
+  {id:"w40",cat:"wash",tier:1,short:"液温40℃まで",meaning:"液温40℃を限度に、洗濯機で洗える",care:"洗濯機OK。水温は40℃まで上げてよい。"},
+  {id:"w30weak",cat:"wash",tier:2,short:"30℃・弱い洗い",meaning:"液温30℃を限度に、弱い洗い方で洗える（下線1本）",care:"洗濯機は弱いコースで。水温30℃まで、下線は「弱く」の印。"},
+  {id:"wveryweak",cat:"wash",tier:3,short:"30℃・ごく弱く",meaning:"液温30℃を限度に、ごく弱い洗い方で洗える（下線2本）",care:"ごく弱いコースで。水温30℃まで、下線2本は最弱の印。"},
+  {id:"hand",cat:"wash",tier:1,short:"手洗い",meaning:"液温40℃を限度に、手洗いできる",care:"手洗い専用。40℃までのぬるま湯で押し洗い、もみ洗いは避ける。"},
+  {id:"nowash",cat:"wash",tier:1,short:"洗えない",meaning:"家庭では洗えない",care:"家庭洗濯は不可。クリーニング店へ。"},
+  {id:"bleachAny",cat:"bleach",tier:1,short:"漂白できる",meaning:"塩素系・酸素系どちらの漂白剤も使える",care:"漂白剤OK（塩素系も酸素系も可）。"},
+  {id:"bleachOxy",cat:"bleach",tier:2,short:"酸素系のみ",meaning:"酸素系漂白剤は使えるが、塩素系は使えない（斜線入り）",care:"漂白は酸素系だけ。塩素系（ハイター等）は使わない。"},
+  {id:"bleachNo",cat:"bleach",tier:1,short:"漂白できない",meaning:"漂白剤は使えない",care:"漂白剤は使わない。"},
+  {id:"tumbleLow",cat:"dry",tier:2,short:"乾燥機・低温",meaning:"タンブル乾燥できる（排気温度の上限は低め、点1つ）",care:"乾燥機は低温で。"},
+  {id:"tumbleHigh",cat:"dry",tier:2,short:"乾燥機・高温可",meaning:"タンブル乾燥できる（排気温度の上限は高め、点2つ）",care:"乾燥機は高温でもよい。"},
+  {id:"tumbleNo",cat:"dry",tier:1,short:"乾燥機不可",meaning:"タンブル乾燥はできない",care:"乾燥機は使わない。自然に干す。"},
+  {id:"lineDry",cat:"dry",tier:1,short:"つり干し",meaning:"つり干しがよい（縦線1本）",care:"ハンガーなどにつり干し。"},
+  {id:"flatDry",cat:"dry",tier:2,short:"平干し",meaning:"平干しがよい（横線1本）",care:"平らに広げて平干し（伸び・型崩れ防止）。"},
+  {id:"shadeLine",cat:"dry",tier:3,short:"日陰つり干し",meaning:"日陰でつり干しがよい（斜線は日陰の印）",care:"日陰でつり干し。直射日光は避ける。"},
+  {id:"ironLow",cat:"iron",tier:1,short:"アイロン低温",meaning:"底面温度110℃を限度にアイロンできる（点1つ）",care:"アイロンは低温（110℃まで）。"},
+  {id:"ironMid",cat:"iron",tier:2,short:"アイロン中温",meaning:"底面温度150℃を限度にアイロンできる（点2つ）",care:"アイロンは中温（150℃まで）。"},
+  {id:"ironHigh",cat:"iron",tier:2,short:"アイロン高温",meaning:"底面温度200℃を限度にアイロンできる（点3つ）",care:"アイロンは高温（200℃まで）でもよい。"},
+  {id:"ironNo",cat:"iron",tier:1,short:"アイロン不可",meaning:"アイロンはかけられない",care:"アイロンはかけない。"},
+  {id:"ironNoSteam",cat:"iron",tier:3,short:"スチーム不可",meaning:"スチームなしでアイロンできる（蒸気の印に×）",care:"アイロンはスチームなしで。"},
+  {id:"cleanP",cat:"clean",tier:2,short:"ドライ P",meaning:"パークロロエチレン等の溶剤でドライクリーニングできる（P）",care:"ドライクリーニング可（P溶剤）。店にタグを見せれば伝わる。"},
+  {id:"cleanF",cat:"clean",tier:3,short:"ドライ F",meaning:"石油系溶剤でドライクリーニングできる（F）",care:"ドライクリーニング可（石油系F溶剤のみ）。"},
+  {id:"cleanNo",cat:"clean",tier:2,short:"ドライ不可",meaning:"ドライクリーニングはできない",care:"ドライクリーニング不可。"},
+  {id:"cleanW",cat:"clean",tier:3,short:"ウェット可",meaning:"業務用の水洗い（ウェットクリーニング）ができる（W）",care:"ウェットクリーニング可。店で相談を。"}
+];
+const byId=id=>SYMBOLS.find(s=>s.id===id);
+const RANKS=[[0,"見習い"],[10,"洗濯番"],[30,"表示読み"],[60,"タグの達人"],[100,"洗濯帖の主"],[160,"伝説の洗濯守"]];
+function rankFor(correct){let r=RANKS[0][1];for(const[t,n]of RANKS)if(correct>=t)r=n;return r;}
+function unlockedTier(correct){return correct>=30?3:correct>=10?2:1;}
+function warningsFor(sel){
+  const w=[];
+  if(sel.wash==="hand"&&(sel.dry==="tumbleLow"||sel.dry==="tumbleHigh"))w.push("手洗いの服を乾燥機に入れるのは避けましょう。表示が両方を許していても、型崩れの元です。");
+  if(sel.wash==="nowash"&&sel.clean==="cleanNo")w.push("家庭洗濯もドライも不可の組み合わせです。ウェットクリーニング可否を店で確認してください。");
+  if(sel.bleach==="bleachAny"&&sel.wash==="hand")w.push("漂白可でも手洗い指定なら、漂白剤は薄めて短時間に。色柄物は目立たない所で試してから。");
+  if(sel.iron==="ironHigh"&&(sel.wash==="hand"||sel.wash==="wveryweak"))w.push("高温アイロン可でも繊細な洗い指定です。当て布をして様子を見ながら。");
+  if(sel.dry==="flatDry"&&sel.wash==="w40")w.push("平干し指定は伸びやすい素材の印。洗濯ネットに入れると安心です。");
+  return w;
+}
+function careLines(sel){
+  return CATS.map(c=>byId(sel[c.id])).filter(Boolean).map(s=>s.care);
+}
+function sanitizeState(raw){
+  const d={correct:0,best:null,mistakes:{},shelf:[],daily:{date:"",done:false,ok:false}};
+  if(!raw||typeof raw!=="object")return d;
+  const num=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;
+  d.correct=num(raw.correct,100000);
+  d.best=Number.isFinite(raw.best)?Math.max(0,Math.min(10,Math.floor(raw.best))):null;
+  if(raw.mistakes&&typeof raw.mistakes==="object")
+    for(const k of Object.keys(raw.mistakes))if(byId(k))d.mistakes[k]=num(raw.mistakes[k],999);
+  if(Array.isArray(raw.shelf))
+    d.shelf=raw.shelf.filter(g=>g&&typeof g.name==="string"&&g.name.trim()&&g.sel&&typeof g.sel==="object")
+      .slice(0,60).map(g=>{
+        const sel={};
+        for(const c of CATS){const s=byId(g.sel[c.id]);sel[c.id]=(s&&s.cat===c.id)?s.id:SYMBOLS.find(x=>x.cat===c.id).id;}
+        return{name:g.name.trim().slice(0,30),sel};
+      });
+  if(raw.daily&&typeof raw.daily.date==="string")
+    d.daily={date:raw.daily.date.slice(0,10),done:raw.daily.done===true,ok:raw.daily.ok===true};
+  return d;
+}
+function dateSeed(dateStr){let h=0;for(const ch of dateStr)h=(h*31+ch.charCodeAt(0))>>>0;return h;}
+/*PURE-END*/
+
+/* --- 記号の描画（SVG） --- */
+function symbolSVG(id,label){
+  const ink="#22303a";
+  const X='<path d="M14 14 L86 86 M86 14 L14 86" stroke="#b64a3e" stroke-width="7" stroke-linecap="round"/>';
+  const dots=n=>Array.from({length:n},(_,i)=>`<circle cx="${50+(i-(n-1)/2)*16}" cy="58" r="5" fill="${ink}"/>`).join("");
+  let body="";
+  const s=byId(id);
+  if(!s)return "";
+  if(s.cat==="wash"){
+    body='<path d="M12 34 L88 34 L80 78 L20 78 Z" fill="none" stroke="'+ink+'" stroke-width="5" stroke-linejoin="round"/>'
+      +'<path d="M20 46 Q30 38 40 46 T60 46 T80 46" fill="none" stroke="#5d9691" stroke-width="4"/>';
+    if(id==="w30"||id==="w30weak"||id==="wveryweak")body+='<text x="50" y="70" text-anchor="middle" font-size="20" font-weight="700" fill="'+ink+'">30</text>';
+    if(id==="w40")body+='<text x="50" y="70" text-anchor="middle" font-size="20" font-weight="700" fill="'+ink+'">40</text>';
+    if(id==="w30weak")body+='<path d="M22 88 L78 88" stroke="'+ink+'" stroke-width="5" stroke-linecap="round"/>';
+    if(id==="wveryweak")body+='<path d="M22 84 L78 84 M22 93 L78 93" stroke="'+ink+'" stroke-width="5" stroke-linecap="round"/>';
+    if(id==="hand")body+='<path d="M50 84 L50 58 M50 58 q-12-2-12-14 M50 58 q12-2 12-14 M38 44 q0-8 6-8 M62 44 q0-8-6-8" fill="none" stroke="'+ink+'" stroke-width="4.5" stroke-linecap="round"/>';
+    if(id==="nowash")body+=X;
+  }else if(s.cat==="bleach"){
+    body='<path d="M50 16 L88 82 L12 82 Z" fill="none" stroke="'+ink+'" stroke-width="5" stroke-linejoin="round"/>';
+    if(id==="bleachOxy")body+='<path d="M38 58 L62 58 M33 70 L67 70" stroke="'+ink+'" stroke-width="5" stroke-linecap="round"/>';
+    if(id==="bleachNo")body+=X;
+  }else if(s.cat==="dry"){
+    body='<rect x="14" y="14" width="72" height="72" fill="none" stroke="'+ink+'" stroke-width="5"/>';
+    if(id.startsWith("tumble")){
+      body+='<circle cx="50" cy="50" r="26" fill="none" stroke="'+ink+'" stroke-width="5"/>';
+      if(id==="tumbleLow")body+=dots(1).replace('cy="58"','cy="50"');
+      if(id==="tumbleHigh")body+=dots(2).replaceAll('cy="58"','cy="50"');
+      if(id==="tumbleNo")body+=X;
+    }
+    if(id==="lineDry")body+='<path d="M50 26 L50 74" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+    if(id==="flatDry")body+='<path d="M26 50 L74 50" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+    if(id==="shadeLine")body+='<path d="M42 30 L42 74 M62 18 L80 36" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+  }else if(s.cat==="iron"){
+    body='<path d="M16 74 L84 74 L84 62 Q84 40 52 34 L30 30 Q16 30 16 48 Z" fill="none" stroke="'+ink+'" stroke-width="5" stroke-linejoin="round"/>'
+      +'<path d="M34 44 Q50 36 66 44" fill="none" stroke="'+ink+'" stroke-width="4"/>';
+    if(id==="ironLow")body+=dots(1);
+    if(id==="ironMid")body+=dots(2);
+    if(id==="ironHigh")body+=dots(3);
+    if(id==="ironNo")body+=X;
+    if(id==="ironNoSteam")body+=dots(1)+'<path d="M30 22 q4-8 0-14 M70 22 q4-8 0-14" fill="none" stroke="#b64a3e" stroke-width="4" stroke-linecap="round"/><path d="M22 26 L78 4" stroke="#b64a3e" stroke-width="5" stroke-linecap="round"/>';
+  }else{
+    body='<circle cx="50" cy="50" r="34" fill="none" stroke="'+ink+'" stroke-width="5"/>';
+    const letter={cleanP:"P",cleanF:"F",cleanW:"W"}[id];
+    if(letter)body+='<text x="50" y="63" text-anchor="middle" font-size="34" font-weight="700" fill="'+ink+'">'+letter+'</text>';
+    if(id==="cleanNo")body+=X;
+  }
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${label||s.short}">${body}</svg>`;
+}
+
+/* --- 状態 --- */
+const KEY="sentaku-cho-v1";
+let state=sanitizeState(null);
+try{state=sanitizeState(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(e){/* 壊れた保存は初期化 */}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));return true;}
+  catch(e){toast("保存できませんでした。ブラウザの保存領域を確認してください");return false;}
+}
+let sel={wash:"w30",bleach:"bleachNo",dry:"lineDry",iron:"ironLow",clean:"cleanP"};
+const $=id=>document.getElementById(id);
+let toastTimer=null;
+function toast(msg){
+  const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+}
+function renderStatus(){
+  $("rank").textContent=rankFor(state.correct);
+  $("totalCorrect").textContent=state.correct;
+  $("best").textContent=state.best===null?"—":state.best+" / 10";
+  $("shelfCount").textContent=state.shelf.length;
+}
+function renderTag(){
+  $("tagSymbols").innerHTML=CATS.map(c=>{
+    const s=byId(sel[c.id]);
+    return `<figure>${symbolSVG(s.id)}<figcaption>${c.name}<br>${s.short}</figcaption></figure>`;
+  }).join("");
+  const lines=careLines(sel),warns=warningsFor(sel);
+  $("instructions").innerHTML=lines.map(l=>`<li>${l}</li>`).join("")
+    +warns.map(w=>`<li class="warn">注意: ${w}</li>`).join("");
+}
+function renderCats(){
+  $("cats").innerHTML=CATS.map(c=>`
+    <div class="cat"><h3>${c.name}</h3><div class="opts" role="group" aria-label="${c.name}の記号">
+    ${SYMBOLS.filter(s=>s.cat===c.id).map(s=>`
+      <button type="button" class="opt" data-cat="${c.id}" data-id="${s.id}" aria-pressed="${sel[c.id]===s.id}" aria-label="${s.meaning}">
+        ${symbolSVG(s.id)}<span>${s.short}</span>
+      </button>`).join("")}
+    </div></div>`).join("");
+  document.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+    sel[b.dataset.cat]=b.dataset.id;renderCats();renderTag();
+  }));
+}
+$("saveGarment").addEventListener("click",()=>{
+  const name=$("garmentName").value.trim();
+  if(!name){toast("服の名前を入れてください");$("garmentName").focus();return;}
+  if(state.shelf.length>=60){toast("棚がいっぱいです（60着まで）");return;}
+  state.shelf.unshift({name:name.slice(0,30),sel:{...sel}});
+  if(save()){$("garmentName").value="";toast(`「${name}」を棚にしまいました`);}
+  renderShelf();renderStatus();
+});
+$("copyCare").addEventListener("click",async()=>{
+  const text="洗濯帖の読み解き\n"+careLines(sel).map(l=>"・"+l).join("\n")
+    +(warningsFor(sel).length?"\n"+warningsFor(sel).map(w=>"注意: "+w).join("\n"):"");
+  try{await navigator.clipboard.writeText(text);toast("読み解きをコピーしました");}
+  catch(e){toast("コピーできませんでした");}
+});
+function renderShelf(){
+  const box=$("shelf");
+  if(!state.shelf.length){box.innerHTML='<div class="empty">まだ服がありません。表示を選んで名前を付け、棚にしまってみましょう。</div>';return;}
+  box.innerHTML=state.shelf.map((g,i)=>`
+    <article class="garment"><h3>${g.name.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}</h3>
+    <div class="mini">${CATS.map(c=>symbolSVG(g.sel[c.id])).join("")}</div>
+    <p>${careLines(g.sel)[0]}</p>
+    <div class="row">
+      <button type="button" class="btn ghost" data-load="${i}">読み解きに戻す</button>
+      <button type="button" class="btn danger" data-del="${i}">しまうのをやめる</button>
+    </div></article>`).join("");
+  box.querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>{
+    const g=state.shelf[Number(b.dataset.load)];sel={...g.sel};
+    $("tagName").textContent=g.name;renderCats();renderTag();
+    document.getElementById("decodeTitle").scrollIntoView({behavior:"smooth"});
+  }));
+  box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    if(b.dataset.armed){state.shelf.splice(Number(b.dataset.del),1);save();renderShelf();renderStatus();toast("棚から出しました");}
+    else{b.dataset.armed="1";b.textContent="本当に出す？もう一度押す";}
+  }));
+}
+
+/* --- 稽古 --- */
+let quiz=null;
+function pool(){const t=unlockedTier(state.correct);return SYMBOLS.filter(s=>s.tier<=t);}
+function pickWeighted(list,exclude){
+  const cand=list.filter(s=>s.id!==exclude);
+  const weights=cand.map(s=>1+(state.mistakes[s.id]||0)*2);
+  let r=Math.random()*weights.reduce((a,b)=>a+b,0);
+  for(let i=0;i<cand.length;i++){r-=weights[i];if(r<=0)return cand[i];}
+  return cand[cand.length-1];
+}
+function startQuiz(){
+  quiz={n:0,score:0,last:null,current:null,answered:false};
+  $("quizNote").textContent=`10問。いま開いている記号は${pool().length}種（正解10で中級、30で上級が開きます）。間違えた記号は出やすくなります。`;
+  nextQuestion();
+}
+function nextQuestion(){
+  if(quiz.n>=10)return finishQuiz();
+  quiz.n++;quiz.answered=false;
+  const q=pickWeighted(pool(),quiz.last);quiz.last=q.id;quiz.current=q;
+  const sameCat=SYMBOLS.filter(s=>s.cat===q.cat&&s.id!==q.id);
+  const others=SYMBOLS.filter(s=>s.cat!==q.cat&&s.id!==q.id);
+  const shuffle=a=>a.sort(()=>Math.random()-.5);
+  const wrong=shuffle([...sameCat]).slice(0,3);
+  while(wrong.length<3)wrong.push(shuffle([...others])[wrong.length]);
+  const choices=shuffle([q,...wrong]);
+  $("quizArea").innerHTML=`
+    <div class="progress" aria-hidden="true"><i style="width:${(quiz.n-1)*10}%"></i></div>
+    <p class="note">${quiz.n}問目 / 10 ・ ここまで ${quiz.score}問正解</p>
+    <div class="quiz-symbol">${symbolSVG(q.id,"出題の記号")}</div>
+    <p style="text-align:center;font-weight:700">この記号の意味は？</p>
+    <div class="choices">${choices.map(c=>`<button type="button" class="choice" data-id="${c.id}">${c.meaning}</button>`).join("")}</div>
+    <p class="feedback" id="quizFeedback" aria-live="polite"></p>`;
+  document.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>answer(b,q)));
+}
+function answer(btn,q){
+  if(quiz.answered)return;quiz.answered=true;
+  const ok=btn.dataset.id===q.id;
+  document.querySelectorAll(".choice").forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.id===q.id)b.classList.add("correct");
+    else if(b===btn)b.classList.add("wrong");
+  });
+  if(ok){quiz.score++;state.correct++;}
+  else state.mistakes[q.id]=(state.mistakes[q.id]||0)+1;
+  save();renderStatus();
+  $("quizFeedback").innerHTML=(ok?"正解。その通りです。":"惜しい。正しくは上の緑の選択肢です。")
+    +`<span class="sub">${q.short} — ${q.care}</span>`;
+  const row=document.createElement("div");row.className="row";
+  const next=document.createElement("button");next.type="button";next.className="btn";
+  next.textContent=quiz.n>=10?"結果を見る":"次の問題へ";
+  next.addEventListener("click",nextQuestion);row.appendChild(next);
+  $("quizArea").appendChild(row);next.focus();
+}
+function finishQuiz(){
+  const isBest=state.best===null||quiz.score>state.best;
+  if(isBest)state.best=quiz.score;
+  save();renderStatus();
+  $("quizArea").innerHTML=`
+    <p style="font-size:20px;font-weight:700">10問中 ${quiz.score}問正解${isBest?"（自己ベスト更新）":""}</p>
+    <p class="note">位は「${rankFor(state.correct)}」、開いている記号は${pool().length}種です。</p>
+    <div class="row"><button type="button" class="btn" id="againQuiz">もう10問</button></div>`;
+  $("againQuiz").addEventListener("click",startQuiz);
+}
+
+/* --- 今日の記号 --- */
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function renderDaily(){
+  const today=todayStr();
+  const sym=SYMBOLS[dateSeed(today)%SYMBOLS.length];
+  const done=state.daily.date===today&&state.daily.done;
+  if(done){
+    $("dailyArea").innerHTML=`${symbolSVG(sym.id)}<div><p style="margin:0;font-weight:700">${sym.short}${state.daily.ok?"（今日は正解）":"（今日は挑戦済み）"}</p>
+    <p class="note" style="margin:4px 0 0">${sym.meaning}。${sym.care}</p></div>`;
+    return;
+  }
+  const others=SYMBOLS.filter(s=>s.cat===sym.cat&&s.id!==sym.id).sort(()=>Math.random()-.5).slice(0,2);
+  const choices=[sym,...others].sort(()=>Math.random()-.5);
+  $("dailyArea").innerHTML=`${symbolSVG(sym.id,"今日の記号")}<div style="flex:1;min-width:220px">
+    <p style="margin:0 0 8px;font-weight:700">今日の記号の意味は？（1日1回）</p>
+    <div class="choices" style="grid-template-columns:1fr">${choices.map(c=>`<button type="button" class="choice" data-daily="${c.id}">${c.meaning}</button>`).join("")}</div></div>`;
+  document.querySelectorAll("[data-daily]").forEach(b=>b.addEventListener("click",()=>{
+    const ok=b.dataset.daily===sym.id;
+    state.daily={date:today,done:true,ok};
+    if(ok)state.correct++;else state.mistakes[sym.id]=(state.mistakes[sym.id]||0)+1;
+    save();renderStatus();renderDaily();
+    toast(ok?"今日の記号、正解です":"今日の記号は「"+sym.short+"」でした");
+  }));
+}
+
+let resetArmed=false;
+$("resetAll").addEventListener("click",e=>{
+  if(!resetArmed){resetArmed=true;e.target.textContent="本当に消す？もう一度押す";return;}
+  state=sanitizeState(null);save();resetArmed=false;e.target.textContent="記録を消す";
+  renderStatus();renderShelf();renderDaily();startQuiz();toast("記録を消しました");
+});
+
+renderStatus();renderCats();renderTag();renderShelf();renderDaily();startQuiz();
+</script>
+<script src="https://studysaltmuse.github.io/rating.js" defer></script>
+</body>
+</html>
