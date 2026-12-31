@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eef3f1">
 <meta name="color-scheme" content="light">
 <title>洗濯帖（Sentaku-chō）— 洗濯表示の読み解き帖</title>
-<meta name="description" content="衣類の洗濯表示を記号から読み解く帖。表示の解読、記号当て稽古（逆引きつき）、自分の服の棚、今日の記号と位6段階つき。">
+<meta name="description" content="衣類の洗濯表示を記号から読み解く帖。素材ごとの助言、表示の解読、記号当て稽古（逆引きつき）、自分の服の棚、今日の記号と位6段階つき。">
 <style>
 :root{
   --bg:#eef3f1; --surface:#fbfcfb; --surface2:#e3ece9;
@@ -57,6 +57,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .instructions{margin:14px 0 0;padding:0;list-style:none}
 .instructions li{padding:8px 12px;border-left:4px solid var(--aqua);background:var(--surface2);border-radius:0 8px 8px 0;margin-bottom:6px}
 .instructions li.warn{border-left-color:var(--shu);background:#f7e7e4}
+.materials{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.material{background:var(--surface);border:1.5px solid var(--line);border-radius:99px;padding:10px 18px;color:var(--ink-soft);font-weight:700}
+.material[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.advice{margin:10px 0 0;padding:12px 14px;background:#f3efe2;border:1px solid rgba(154,116,32,.35);border-radius:12px}
+.advice h3{margin:0 0 6px;font-size:15px;color:var(--indigo-d)}
+.advice ul{margin:0;padding-left:1.2em}
+.advice li.warn{color:#8c352b;font-weight:700}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .btn{background:var(--indigo);color:#fff;border:1px solid var(--indigo);border-radius:12px;padding:10px 20px;font-weight:700}
 .btn:hover{background:var(--indigo-d)}
@@ -109,7 +116,7 @@ footer a{color:var(--indigo);display:inline-flex;align-items:center;min-height:4
 <header>
   <p class="kicker">MUSEの工房 ・ 実用帖</p>
   <h1>洗濯帖<span class="en">SENTAKU-CHŌ</span></h1>
-  <p class="lede">衣類のタグの記号を、洗い方・干し方の言葉に読み解く帖。表示を選ぶとタグが仕上がり、記号当て稽古で読み方も身につきます。</p>
+  <p class="lede">衣類のタグの記号を、洗い方・干し方の言葉に読み解く帖。表示と素材を選ぶとタグと助言が仕上がり、記号当て稽古で読み方も身につきます。</p>
 </header>
 
 <div class="status" aria-label="あなたの記録">
@@ -127,6 +134,10 @@ footer a{color:var(--indigo);display:inline-flex;align-items:center;min-height:4
     <div class="tag-symbols" id="tagSymbols"></div>
     <p class="tag-name" id="tagName">この服の洗い方</p>
   </div>
+  <h3 style="font-size:15px;margin:16px 0 0;color:var(--indigo-d)">素材（任意）</h3>
+  <p class="note" style="margin-top:4px">素材を選ぶと、表示と合わせた助言と、ぶつかる組み合わせへの注意が出ます。表示が素材より優先です。</p>
+  <div class="materials" id="materials" role="group" aria-label="素材の選択"></div>
+  <div class="advice" id="materialAdvice" aria-live="polite"></div>
   <div id="cats"></div>
   <ul class="instructions" id="instructions" aria-live="polite"></ul>
   <div class="row">
@@ -206,6 +217,44 @@ const byId=id=>SYMBOLS.find(s=>s.id===id);
 const RANKS=[[0,"見習い"],[10,"洗濯番"],[30,"表示読み"],[60,"タグの達人"],[100,"洗濯帖の主"],[160,"伝説の洗濯守"]];
 function rankFor(correct){let r=RANKS[0][1];for(const[t,n]of RANKS)if(correct>=t)r=n;return r;}
 function unlockedTier(correct){return correct>=30?3:correct>=10?2:1;}
+const MATERIALS=[
+  {id:"unknown",name:"選ばない",base:"素材を選ぶと、その素材ならではの注意をここに出します。"},
+  {id:"cotton",name:"綿",base:"綿は水をよく吸い、乾きは遅め。色物は色落ちしやすいので、最初は単独洗いが安心です。"},
+  {id:"linen",name:"麻",base:"麻は水に強く乾きが速い一方、しわになりやすい素材です。"},
+  {id:"wool",name:"ウール",base:"ウールは熱と摩擦とアルカリに弱く、縮み・フェルト化しやすい素材です。"},
+  {id:"silk",name:"シルク",base:"シルクは水ジミと摩擦に弱いタンパク質繊維。汗や日光でも傷みやすい素材です。"},
+  {id:"polyester",name:"ポリエステル",base:"ポリエステルは乾きが速く型崩れしにくい一方、油汚れが落ちにくく静電気を帯びやすい素材です。"},
+  {id:"nylon",name:"ナイロン",base:"ナイロンは軽く丈夫ですが、熱と紫外線で黄ばみ・劣化しやすい素材です。"},
+  {id:"rayon",name:"レーヨン",base:"レーヨンは濡れると強さが大きく落ち、縮みやすい素材です。"},
+  {id:"acrylic",name:"アクリル",base:"アクリルは毛玉ができやすく、熱で風合いが変わりやすい素材です。"}
+];
+const materialById=id=>MATERIALS.find(m=>m.id===id)||MATERIALS[0];
+function materialAdvice(materialId,sel){
+  const m=materialById(materialId);
+  const lines=[{text:m.base,warn:false}];
+  if(m.id==="unknown")return lines;
+  const add=(text,warn=false)=>lines.push({text,warn});
+  const strongWash=["w30","w40"].includes(sel.wash);
+  const tumble=["tumbleLow","tumbleHigh"].includes(sel.dry);
+  if((m.id==="wool"||m.id==="silk")&&sel.bleach==="bleachAny")add("塩素系漂白はタンパク質繊維を傷めます。表示が漂白可でも、この素材では避けてください。",true);
+  if((m.id==="wool"||m.id==="silk")&&sel.bleach==="bleachOxy")add("酸素系漂白も色と風合いを落とすことがあります。目立たない所で試し、短時間にとどめてください。",true);
+  if(m.id==="nylon"&&sel.bleach==="bleachAny")add("塩素系漂白はナイロンを黄ばませることがあります。避けるのが無難です。",true);
+  if((m.id==="wool"||m.id==="rayon")&&sel.wash==="w40")add("40℃の洗いは縮みの元です。表示の上限いっぱいまで上げず、ぬるま湯寄りで。",true);
+  if(m.id==="silk"&&strongWash)add("通常コースの摩擦はシルクの光沢を落とします。洗濯ネットと弱いコースを。",true);
+  if(m.id==="rayon"&&strongWash)add("濡れたレーヨンは弱いので、通常コースでは型崩れしやすいです。ネットに入れて弱く。",true);
+  if(m.id==="acrylic"&&strongWash)add("通常コースは毛玉の元です。裏返してネットに入れ、弱いコースがおすすめです。");
+  if((m.id==="wool"||m.id==="silk"||m.id==="rayon")&&tumble)add("乾燥機の熱と回転は縮み・型崩れの元です。表示が許しても自然乾燥が安全です。",true);
+  if(m.id==="cotton"&&sel.dry==="tumbleHigh")add("高温乾燥は綿の縮みを進めます。サイズに余裕のない服は低温か自然乾燥を。",true);
+  if((m.id==="polyester"||m.id==="nylon"||m.id==="acrylic")&&sel.dry==="tumbleHigh")add("高温乾燥は合成繊維の風合いを変えることがあります。低温で止めるのが無難です。",true);
+  if(m.id==="wool"&&sel.dry==="flatDry")add("平干しはウールの伸びを防ぐ良い組み合わせです。形を整えてから干してください。");
+  if(m.id==="silk"&&sel.dry==="shadeLine")add("日陰干しはシルクの黄ばみ防止に合っています。");
+  if((m.id==="polyester"||m.id==="nylon"||m.id==="acrylic")&&sel.iron==="ironHigh")add("高温アイロンは合成繊維を溶かす・テカらせることがあります。表示より低い温度から試してください。",true);
+  if((m.id==="wool"||m.id==="silk")&&sel.iron==="ironHigh")add("高温はウール・シルクの風合いを損ねます。当て布と低温〜中温で。",true);
+  if(m.id==="linen"&&["ironMid","ironHigh"].includes(sel.iron))add("麻のしわは半乾きのうちにアイロンをかけると伸びやすいです。");
+  if(m.id==="cotton"&&sel.bleach==="bleachAny")add("綿の白物は漂白で白さが戻ります。色物は色落ちするので分けてください。");
+  if(sel.wash==="nowash")add("家庭洗濯不可の表示です。素材の助言より表示を優先し、クリーニング店へ。",true);
+  return lines;
+}
 function warningsFor(sel){
   const w=[];
   if(sel.wash==="hand"&&(sel.dry==="tumbleLow"||sel.dry==="tumbleHigh"))w.push("手洗いの服を乾燥機に入れるのは避けましょう。表示が両方を許していても、型崩れの元です。");
@@ -219,7 +268,7 @@ function careLines(sel){
   return CATS.map(c=>byId(sel[c.id])).filter(Boolean).map(s=>s.care);
 }
 function sanitizeState(raw){
-  const d={correct:0,best:null,mistakes:{},shelf:[],daily:{date:"",done:false,ok:false},mode:"forward"};
+  const d={correct:0,best:null,mistakes:{},shelf:[],daily:{date:"",done:false,ok:false},mode:"forward",material:"unknown"};
   if(!raw||typeof raw!=="object")return d;
   const num=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;
   d.correct=num(raw.correct,100000);
@@ -231,9 +280,10 @@ function sanitizeState(raw){
       .slice(0,60).map(g=>{
         const sel={};
         for(const c of CATS){const s=byId(g.sel[c.id]);sel[c.id]=(s&&s.cat===c.id)?s.id:SYMBOLS.find(x=>x.cat===c.id).id;}
-        return{name:g.name.trim().slice(0,30),sel};
+        return{name:g.name.trim().slice(0,30),sel,material:materialById(g.material).id};
       });
   if(raw.mode==="reverse"||raw.mode==="forward")d.mode=raw.mode;
+  d.material=materialById(raw.material).id;
   if(raw.daily&&typeof raw.daily.date==="string")
     d.daily={date:raw.daily.date.slice(0,10),done:raw.daily.done===true,ok:raw.daily.ok===true};
   return d;
@@ -311,6 +361,12 @@ function renderStatus(){
   $("best").textContent=state.best===null?"—":state.best+" / 10";
   $("shelfCount").textContent=state.shelf.length;
 }
+function renderMaterials(){
+  $("materials").innerHTML=MATERIALS.map(m=>`<button type="button" class="material" data-material="${m.id}" aria-pressed="${state.material===m.id}">${m.name}</button>`).join("");
+  document.querySelectorAll("[data-material]").forEach(b=>b.addEventListener("click",()=>{
+    state.material=b.dataset.material;save();renderMaterials();renderTag();
+  }));
+}
 function renderTag(){
   $("tagSymbols").innerHTML=CATS.map(c=>{
     const s=byId(sel[c.id]);
@@ -319,6 +375,8 @@ function renderTag(){
   const lines=careLines(sel),warns=warningsFor(sel);
   $("instructions").innerHTML=lines.map(l=>`<li>${l}</li>`).join("")
     +warns.map(w=>`<li class="warn">注意: ${w}</li>`).join("");
+  const adv=materialAdvice(state.material,sel);
+  $("materialAdvice").innerHTML=`<h3>素材の助言: ${materialById(state.material).name}</h3><ul>${adv.map(a=>`<li class="${a.warn?"warn":""}">${a.warn?"注意: ":""}${a.text}</li>`).join("")}</ul>`;
 }
 function renderCats(){
   $("cats").innerHTML=CATS.map(c=>`
@@ -336,12 +394,13 @@ $("saveGarment").addEventListener("click",()=>{
   const name=$("garmentName").value.trim();
   if(!name){toast("服の名前を入れてください");$("garmentName").focus();return;}
   if(state.shelf.length>=60){toast("棚がいっぱいです（60着まで）");return;}
-  state.shelf.unshift({name:name.slice(0,30),sel:{...sel}});
+  state.shelf.unshift({name:name.slice(0,30),sel:{...sel},material:state.material});
   if(save()){$("garmentName").value="";toast(`「${name}」を棚にしまいました`);}
   renderShelf();renderStatus();
 });
 $("copyCare").addEventListener("click",async()=>{
-  const text="洗濯帖の読み解き\n"+careLines(sel).map(l=>"・"+l).join("\n")
+  const text="洗濯帖の読み解き（素材: "+materialById(state.material).name+"）\n"+careLines(sel).map(l=>"・"+l).join("\n")
+    +"\n"+materialAdvice(state.material,sel).map(a=>(a.warn?"注意: ":"素材: ")+a.text).join("\n")
     +(warningsFor(sel).length?"\n"+warningsFor(sel).map(w=>"注意: "+w).join("\n"):"");
   try{await navigator.clipboard.writeText(text);toast("読み解きをコピーしました");}
   catch(e){toast("コピーできませんでした");}
@@ -352,13 +411,13 @@ function renderShelf(){
   box.innerHTML=state.shelf.map((g,i)=>`
     <article class="garment"><h3>${g.name.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}</h3>
     <div class="mini">${CATS.map(c=>symbolSVG(g.sel[c.id])).join("")}</div>
-    <p>${careLines(g.sel)[0]}</p>
+    <p>素材: ${materialById(g.material).name}／${careLines(g.sel)[0]}</p>
     <div class="row">
       <button type="button" class="btn ghost" data-load="${i}">読み解きに戻す</button>
       <button type="button" class="btn danger" data-del="${i}">しまうのをやめる</button>
     </div></article>`).join("");
   box.querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>{
-    const g=state.shelf[Number(b.dataset.load)];sel={...g.sel};
+    const g=state.shelf[Number(b.dataset.load)];sel={...g.sel};state.material=materialById(g.material).id;save();renderMaterials();
     $("tagName").textContent=g.name;renderCats();renderTag();
     document.getElementById("decodeTitle").scrollIntoView({behavior:"smooth"});
   }));
@@ -471,10 +530,10 @@ let resetArmed=false;
 $("resetAll").addEventListener("click",e=>{
   if(!resetArmed){resetArmed=true;e.target.textContent="本当に消す？もう一度押す";return;}
   state=sanitizeState(null);save();resetArmed=false;e.target.textContent="記録を消す";
-  renderStatus();renderShelf();renderDaily();startQuiz();toast("記録を消しました");
+  renderStatus();renderShelf();renderDaily();renderMaterials();renderTag();startQuiz();toast("記録を消しました");
 });
 
-renderStatus();renderCats();renderTag();renderShelf();renderDaily();renderMode();startQuiz();
+renderStatus();renderMaterials();renderCats();renderTag();renderShelf();renderDaily();renderMode();startQuiz();
 </script>
 <script src="https://studysaltmuse.github.io/rating.js" defer></script>
 </body>
